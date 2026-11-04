@@ -30,7 +30,7 @@ class ScreenAuthAdapter(private val backend: BackendAuthRepository, private val 
         AuthResult.Offline -> AuthOutcome.Failed("Unable to connect. Please retry.")
         else -> AuthOutcome.Failed("Invalid email or password.")
     }
-    override suspend fun signUpWithEmail(email: String, password: String): AuthOutcome = when(backend.register(email,password,"")) {
+    override suspend fun signUpWithEmail(email: String, password: String): AuthOutcome = when(backend.register(email,password,"",false)) {
         is AuthResult.Success -> AuthOutcome.VerificationRequired(true,"If eligible, a verification code will be sent.")
         is AuthResult.ServiceBusy -> AuthOutcome.Failed("Service busy. Please retry.")
         AuthResult.Offline -> AuthOutcome.Failed("Unable to connect. Please retry.")

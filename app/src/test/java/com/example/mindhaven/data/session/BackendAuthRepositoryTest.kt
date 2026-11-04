@@ -24,7 +24,7 @@ class BackendAuthRepositoryTest {
             val good = if(name=="login") """{"accessToken":"a","refreshToken":"r","accessExpiresAt":"e","refreshExpiresAt":"e","user":{"id":"u","name":"n"}}""" else "{}"
             server.enqueue(MockResponse().setResponseCode(status).setBody(good).addHeader("Retry-After","3"))
             val result=when(name) {
-                "register" -> repository.register("a","b","c")
+                "register" -> repository.register("a","b","c",true)
                 "verify-email" -> repository.verifyEmail("a","b")
                 "resend-verification" -> repository.resendVerification("a")
                 "login" -> repository.login("a","b")
@@ -38,7 +38,9 @@ class BackendAuthRepositoryTest {
                 else -> error("Unknown operation")
             }
             when(status){ 200 -> assertTrue(result is AuthResult.Success); 503 -> assertEquals(AuthResult.ServiceBusy(3),result); else -> assertEquals(AuthResult.Invalid,result) }
-            assertEquals("/api/auth/$name",server.takeRequest().path)
+            val request = server.takeRequest()
+            assertEquals("/api/auth/$name",request.path)
+            if (name == "register") assertTrue(request.body.readUtf8().contains("\"isAdult\":true"))
             if(name=="login" && status==200) assertTrue(repository.state.value is SessionState.LoggedIn)
         } finally { scope.cancel(); server.shutdown() }
     }

@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.LocalActivity
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import com.example.mindhaven.R
@@ -34,7 +35,7 @@ fun sleepScreen(viewModel: SleepViewModel) {
     val selectedSound = viewModel.selectedSound
     var selectedTimer by remember { mutableLongStateOf(15L * 60 * 1000) }
     var showExitDialog by remember { mutableStateOf(false) }
-    val activity = LocalContext.current as? android.app.Activity
+    val activity = LocalActivity.current
 
     BackHandler {
         if (selectedSound != null) {

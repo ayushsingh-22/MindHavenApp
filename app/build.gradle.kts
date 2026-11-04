@@ -31,6 +31,8 @@ fun validateOrigin(value: String, release: Boolean) {
     if (release && uri.scheme != "https") throw GradleException("Release backend must be https://")
     if (!release && uri.scheme !in listOf("http", "https")) throw GradleException("Unsupported debug backend scheme")
 }
+val websiteUrl = cleanUrl(project.findProperty("mindhavenWebsiteUrl") as String?)
+if (websiteUrl.isNotEmpty()) validateOrigin(websiteUrl, true)
 validateOrigin(debugApiUrl, false)
 validateOrigin(releaseApiUrl, true)
 
@@ -39,13 +41,14 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.mindhaven"
+        applicationId = "com.ayushsingh.mindhaven"
         minSdk = 33
         targetSdk = 36
         // Increase the integer for every Play upload; use a human-readable release name.
         versionCode = (project.findProperty("mindhavenVersionCode") as String?)?.let { it.toIntOrNull()?.takeIf { n -> n > 0 } ?: throw GradleException("mindhavenVersionCode must be a positive integer") } ?: 1
         versionName = (project.findProperty("mindhavenVersionName") as String?)?.takeIf { it.isNotBlank() } ?: "1.0.0"
 
+        buildConfigField("String", "WEBSITE_BASE_URL", "\"$websiteUrl\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

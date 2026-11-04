@@ -1,7 +1,7 @@
 package com.example.mindhaven.data.session
 
 interface AuthActions {
-    suspend fun register(email: String, password: String, name: String): AuthResult
+    suspend fun register(email: String, password: String, name: String, isAdult: Boolean): AuthResult
     suspend fun verifyEmail(email: String, otp: String): AuthResult
     suspend fun resendVerification(email: String): AuthResult
     suspend fun login(email: String, password: String): AuthResult

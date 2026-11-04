@@ -45,10 +45,10 @@ class BackendAuthRepository(
         }
         scope.launch { if (store.read() == null) mutableState.value = SessionState.LoggedOut else restore() }
     }
-    private suspend fun call(path: String, method: String, fields: Map<String, String> = emptyMap()): AuthResult = withContext(Dispatchers.IO) {
+    private suspend fun call(path: String, method: String, fields: Map<String, Any> = emptyMap()): AuthResult = withContext(Dispatchers.IO) {
         val root = base ?: return@withContext AuthResult.Offline
         val builder = Request.Builder().url(root.newBuilder().encodedPath("/api/auth/$path").build())
-        val payload = buildJsonObject { fields.forEach { (k, v) -> put(k, v) } }.toString().toRequestBody("application/json".toMediaType())
+        val payload = buildJsonObject { fields.forEach { (k, v) -> when (v) { is String -> put(k, v); is Boolean -> put(k, v); else -> error("Unsupported request field") } } }.toString().toRequestBody("application/json".toMediaType())
         val request = when(method) { "GET" -> builder.get(); "DELETE" -> builder.delete(payload); else -> builder.post(payload) }.build()
         try { client.newCall(request).execute().use { response ->
             when {
@@ -63,9 +63,9 @@ class BackendAuthRepository(
             }
         } } catch (_: IOException) { mutableState.value = SessionState.Offline; AuthResult.Offline }
     }
-    private fun body(vararg fields: Pair<String,String>) = mapOf(*fields)
-    override suspend fun register(email: String, password: String, name: String): AuthResult {
-        val result = call("register", "POST", body("email" to email, "password" to password, "name" to name))
+    private fun body(vararg fields: Pair<String,Any>) = mapOf(*fields)
+    override suspend fun register(email: String, password: String, name: String, isAdult: Boolean): AuthResult {
+        val result = call("register", "POST", body("email" to email, "password" to password, "name" to name, "isAdult" to isAdult))
         if (result is AuthResult.Success) mutableState.value = SessionState.NeedsVerification
         return result
     }

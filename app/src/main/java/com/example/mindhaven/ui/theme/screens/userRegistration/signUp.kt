@@ -3,6 +3,8 @@ package com.example.mindhaven.ui.theme.screens.userRegistration
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.Visibility
@@ -36,6 +38,7 @@ fun SignUp(
     onSuccessRoute: String,
     flow: AuthFlowViewModel
 ) {
+    var isAdult by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -62,6 +65,8 @@ fun SignUp(
     ) {
         Column(
             modifier = Modifier
+                .fillMaxHeight()
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp)
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -165,11 +170,16 @@ fun SignUp(
 
             Text("At least 12 characters; at most 72 UTF-8 bytes.", color = TwilightLavender)
 
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = isAdult, onCheckedChange = { isAdult = it })
+                Text("I am 18 or older")
+            }
+
             // Sign Up Button
             Button(
                 onClick = {
                     if (password == confirmPassword) {
-                        flow.register(name, email, password)
+                        flow.register(name, email, password, isAdult)
                     } else {
 
                         flow.showMessage("Passwords do not match.")

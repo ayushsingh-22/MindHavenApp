@@ -41,9 +41,10 @@ class AuthFlowViewModel @Inject constructor(private val auth: AuthActions) : Vie
         cooldownJob?.cancel(); mutable.value = mutable.value.copy(cooldown=60)
         cooldownJob=viewModelScope.launch { while(mutable.value.cooldown > 0) { delay(1000); mutable.value=mutable.value.copy(cooldown=mutable.value.cooldown-1) } }
     }
-    fun register(name: String, address: String, password: String) {
+    fun register(name: String, address: String, password: String, isAdult: Boolean) {
+        if (!isAdult) { fail("Confirm that you are 18 or older."); return }
         if(name.isBlank() || address.isBlank() || !passwordOk(password)) { fail("Enter your name and email. Passwords need at least 12 characters and at most 72 UTF-8 bytes."); return }
-        setEmail(address); execute { when(val r=auth.register(email,password,name.trim())) { is AuthResult.Success -> { cooldown(); navigate("verifyEmail","If eligible, a verification code will be sent.") }; else -> fail(error(r,"Unable to process the request.")) } }
+        setEmail(address); execute { when(val r=auth.register(email,password,name.trim(),isAdult)) { is AuthResult.Success -> { cooldown(); navigate("verifyEmail","If eligible, a verification code will be sent.") }; else -> fail(error(r,"Unable to process the request.")) } }
     }
     fun login(address: String, password: String) {
         if(address.isBlank() || password.isEmpty()) { fail("Enter your email and password.");return };setEmail(address)

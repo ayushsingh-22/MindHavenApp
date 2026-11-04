@@ -14,7 +14,7 @@ import org.junit.Test
 class AuthScreensTest {
     @get:Rule val compose = createComposeRule()
     private class Fake:AuthActions {
-        override suspend fun register(email:String,password:String,name:String):AuthResult = AuthResult.Success()
+        override suspend fun register(email:String,password:String,name:String,isAdult:Boolean):AuthResult = AuthResult.Success()
         override suspend fun verifyEmail(email:String,otp:String):AuthResult = AuthResult.Invalid
         override suspend fun resendVerification(email:String):AuthResult = AuthResult.Success()
         override suspend fun login(email:String,password:String):AuthResult = AuthResult.Invalid

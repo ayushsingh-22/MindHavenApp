@@ -18,7 +18,7 @@ class AuthViewModelTest {
         var result: AuthResult = AuthResult.Success()
         var calls=0; var name=""; var pause: CompletableDeferred<Unit>? = null
         private suspend fun next(): AuthResult { calls++; pause?.await(); return result }
-        override suspend fun register(email:String,password:String,name:String):AuthResult { this.name=name;return next() }
+        override suspend fun register(email:String,password:String,name:String,isAdult:Boolean):AuthResult { this.name=name;return next() }
         override suspend fun verifyEmail(email:String,otp:String)=next()
         override suspend fun resendVerification(email:String)=next()
         override suspend fun login(email:String,password:String)=next()
@@ -35,11 +35,11 @@ class AuthViewModelTest {
     @Before fun setup(){ Dispatchers.setMain(dispatcher);fake=Fake();vm=AuthFlowViewModel(fake) }
     @After fun cleanup(){ Dispatchers.resetMain() }
     @Test fun registrationAndCooldown() = runTest(dispatcher) {
-        vm.register("Name","test",valid);runCurrent();assertEquals("Name",fake.name);assertEquals("verifyEmail",vm.ui.value.destination);assertEquals(60,vm.ui.value.cooldown)
+        vm.register("Name","test",valid,true);runCurrent();assertEquals("Name",fake.name);assertEquals("verifyEmail",vm.ui.value.destination);assertEquals(60,vm.ui.value.cooldown)
         vm.resend();runCurrent();assertEquals(1,fake.calls);advanceTimeBy(60000);runCurrent();assertEquals(0,vm.ui.value.cooldown);vm.resend();runCurrent();assertEquals(2,fake.calls)
     }
     @Test fun registrationAndResendFailures() = runTest(dispatcher) {
-        fake.result=AuthResult.Invalid;vm.register("Name","test",valid);runCurrent();assertTrue(vm.ui.value.message!!.contains("Unable"));assertNull(vm.ui.value.destination)
+        fake.result=AuthResult.Invalid;vm.register("Name","test",valid,true);runCurrent();assertTrue(vm.ui.value.message!!.contains("Unable"));assertNull(vm.ui.value.destination)
         vm.setEmail("test");fake.result=AuthResult.ServiceBusy(3);vm.resend();runCurrent();assertTrue(vm.ui.value.message!!.contains("busy"));assertEquals(0,vm.ui.value.cooldown)
         fake.result=AuthResult.Offline;vm.resend();runCurrent();assertTrue(vm.ui.value.message!!.contains("connect"))
     }
@@ -75,9 +75,10 @@ class AuthViewModelTest {
         vm.clearNavigation();vm.logout();runCurrent();assertEquals("emailLogin",vm.ui.value.destination)
     }
     @Test fun passwordAndCodeValidation() = runTest(dispatcher) {
-        vm.register("Name","test","short");runCurrent();assertEquals(0,fake.calls)
+        vm.register("Name","test",valid,false);runCurrent();assertEquals(0,fake.calls)
+        vm.register("Name","test","short",true);runCurrent();assertEquals(0,fake.calls)
         vm.verify("123");runCurrent();assertEquals(0,fake.calls)
-        vm.register("Name","test","😀".repeat(20));runCurrent();assertEquals(0,fake.calls)
+        vm.register("Name","test","😀".repeat(20),true);runCurrent();assertEquals(0,fake.calls)
     }
     @Test fun connectingIsVisibleDuringCall() = runTest(dispatcher) {
         fake.pause=CompletableDeferred();vm.login("test",valid);runCurrent();assertTrue(vm.ui.value.busy);fake.pause!!.complete(Unit);runCurrent();assertFalse(vm.ui.value.busy)

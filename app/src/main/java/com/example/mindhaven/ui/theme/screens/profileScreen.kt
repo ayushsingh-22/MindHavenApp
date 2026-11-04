@@ -1,6 +1,9 @@
 package com.example.mindhaven.ui.theme.screens
 
 import android.widget.Toast
+import android.content.Intent
+import android.net.Uri
+import com.example.mindhaven.BuildConfig
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -196,6 +199,16 @@ fun profileScreen(navController: NavHostController, authViewModel: AuthViewModel
             Button(onClick = { flow.resetMessage(); navController.navigate("changePassword") }, modifier = Modifier.fillMaxWidth()) { Text("Change password") }
             Button(onClick = { flow.logoutAll() }, modifier = Modifier.fillMaxWidth()) { Text("Log out of all devices") }
             Button(onClick = { flow.resetMessage(); navController.navigate("deleteAccount") }, modifier = Modifier.fillMaxWidth()) { Text("Delete account") }
+            TextButton(onClick = {
+                if (BuildConfig.WEBSITE_BASE_URL.isBlank()) {
+                    Toast.makeText(context, "Privacy policy link is not configured yet.", Toast.LENGTH_SHORT).show()
+                } else {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("${BuildConfig.WEBSITE_BASE_URL}/privacy"))
+                    try { context.startActivity(intent) } catch (_: android.content.ActivityNotFoundException) {
+                        Toast.makeText(context, "No browser is available.", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }) { Text("Privacy policy") }
             // Enhanced daily tip card with tip rotation
             InteractiveDailyTipCard(
                 dailyTip = dailyTips[currentTipIndex],
