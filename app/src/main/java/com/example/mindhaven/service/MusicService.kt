@@ -13,7 +13,6 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.example.mindhaven.MainActivity
 import androidx.media3.common.Player
-import android.util.Log
 import com.example.mindhaven.model.SoundItem
 
 @UnstableApi
@@ -81,15 +80,6 @@ class MusicService : MediaSessionService() {
         super.onDestroy()
     }
 
-    @Deprecated("Deprecated in Kotlin")
-    override fun onUpdateNotification(session: MediaSession) {
-        if (player.isPlaying) {
-            startForeground(NOTIFICATION_ID, null)
-        } else {
-            stopForeground(false)
-        }
-    }
-
 fun playSound(soundItem: SoundItem, isLooping: Boolean) {
     try {
         val mediaItem = MediaItem.fromUri(soundItem.audioUrl)
@@ -101,7 +91,7 @@ fun playSound(soundItem: SoundItem, isLooping: Boolean) {
         }
         notificationHelper.updateMetadata(soundItem.title, "Playing")
     } catch (e: Exception) {
-        Log.e("MusicService", "Error playing sound", e)
+        throw e
     }
 }
 

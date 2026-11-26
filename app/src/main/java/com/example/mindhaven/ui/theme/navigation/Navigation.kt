@@ -103,6 +103,7 @@ fun AppNavigation(
         composable("verifyEmail") { VerifyEmailScreen(flow) }
         composable("forgotPassword") { ForgotPasswordScreen(flow) }
         composable("resetPassword") { ResetPasswordScreen(flow) }
+        composable("privacyConsent") { com.example.mindhaven.ui.theme.screens.PrivacyConsentScreen(onBack = { navController.popBackStack() }) }
         composable("changePassword") { ChangePasswordScreen(flow) }
         composable("deleteAccount") { DeleteAccountScreen(flow) }
 

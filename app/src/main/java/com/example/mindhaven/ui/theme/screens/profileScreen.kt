@@ -47,6 +47,7 @@ import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+@Preview
 fun profileScreen(navController: NavHostController, authViewModel: AuthViewModel, flow: AuthFlowViewModel) {
     val context = LocalContext.current
     val flowUi by flow.ui.collectAsState()
@@ -183,7 +184,7 @@ fun profileScreen(navController: NavHostController, authViewModel: AuthViewModel
                     Toast.makeText(context, "Edit Profile clicked!", Toast.LENGTH_SHORT).show()
                 },
                 onSettings = {
-                    Toast.makeText(context, "Settings clicked!", Toast.LENGTH_SHORT).show()
+                    navController.navigate("privacyConsent")
                 },
                 onSleepMode = {
                     Toast.makeText(context, "Sleep mode activated!", Toast.LENGTH_SHORT).show()

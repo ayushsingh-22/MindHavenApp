@@ -123,7 +123,6 @@ com.example.mindhaven
 * [Jetpack Compose](https://developer.android.com/jetpack/compose)
 * [ExoPlayer (Media3)](https://developer.android.com/jetpack/androidx/releases/media3)
 * [Lottie for Android](https://github.com/airbnb/lottie-android)
-* [Appwrite](https://appwrite.io/)
 * [Kotlin Coroutines](https://github.com/Kotlin/kotlinx.coroutines)
 * [Gradle](https://gradle.org/)
 

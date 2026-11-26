@@ -26,6 +26,10 @@ import javax.inject.Singleton
 @Qualifier @Retention(AnnotationRetention.BINARY) annotation class ApplicationScope
 @Module @InstallIn(SingletonComponent::class)
 object AppModule {
+    @Provides fun wellbeingPlayer(player: com.example.mindhaven.service.WellbeingMediaPlayer): com.example.mindhaven.viewmodel.WellbeingPlayer = player
+    @Provides fun wellbeingRepository(client: OkHttpClient): com.example.mindhaven.data.wellbeing.WellbeingRepository =
+        com.example.mindhaven.data.wellbeing.WellbeingRepository(com.example.mindhaven.data.wellbeing.WellbeingHttpApi(client))
+
     @Provides @Singleton @ApplicationScope fun scope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @Provides @Singleton fun tokenStore(@ApplicationContext context: Context): TokenStore = KeystoreTokenStore(context)
     @Provides @Singleton fun network(store: TokenStore): BackendAuthNetwork = BackendAuthNetwork((BuildConfig.API_BASE_URL.ifBlank { "https://invalid.invalid" }).toHttpUrl(), store)

@@ -9,7 +9,7 @@ data class NavCommand(val route: String, val clearBackStack: Boolean = true)
 val SIGNED_OUT_ROUTES = setOf("welcome", "registration", "emailLogin", "signUp", "verifyEmail", "forgotPassword", "resetPassword")
 
 /** Routes of the authenticated app area. */
-val AUTHENTICATED_ROUTES = setOf("main", "profile", "changePassword", "deleteAccount")
+val AUTHENTICATED_ROUTES = setOf("main", "profile", "changePassword", "deleteAccount", "privacyConsent")
 
 const val LAUNCH_ROUTE = "launch"
 const val CONNECTION_ROUTE = "connection"

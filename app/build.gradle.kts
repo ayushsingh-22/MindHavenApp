@@ -36,7 +36,26 @@ if (websiteUrl.isNotEmpty()) validateOrigin(websiteUrl, true)
 validateOrigin(debugApiUrl, false)
 validateOrigin(releaseApiUrl, true)
 
+// Generated debug resource grants cleartext only to the configured LAN/emulator host.
+val devHost = URI(debugApiUrl).host
+val generateDebugNetworkSecurity by tasks.registering {
+    val output = layout.buildDirectory.dir("generated/devNetwork/res")
+    inputs.property("devHost", devHost)
+    outputs.dir(output)
+    doLast {
+        val xml = output.get().file("xml/network_security_config.xml").asFile
+        xml.parentFile.mkdirs()
+        xml.writeText("""<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+  <base-config cleartextTrafficPermitted="false"><trust-anchors><certificates src="system" /></trust-anchors></base-config>
+  <domain-config cleartextTrafficPermitted="true"><domain includeSubdomains="false">$devHost</domain></domain-config>
+</network-security-config>""")
+    }
+}
+tasks.configureEach { if (name == "preDebugBuild") dependsOn(generateDebugNetworkSecurity) }
+
 android {
+    sourceSets.getByName("debug").res.setSrcDirs(listOf(layout.buildDirectory.dir("generated/devNetwork/res")))
     namespace = "com.example.mindhaven"
     compileSdk = 36
 

@@ -50,7 +50,7 @@ class SecurityConfigTest {
         val main = read("src/main/res/xml/network_security_config.xml")
         assertTrue(main.contains("""cleartextTrafficPermitted="false""""))
         val debug = read("src/debug/res/xml/network_security_config.xml")
-        assertTrue(debug.contains("""cleartextTrafficPermitted="true""""))
+        assertTrue(debug.contains("""cleartextTrafficPermitted="false""""))
     }
 
     @Test fun `manifest disables cleartext and backups and uses the network security config`() {
@@ -87,8 +87,4 @@ class SecurityConfigTest {
         assertFalse("must not store a Context in a property", Regex("""(val|var)\s+\w+\s*:\s*(Context|Activity|android\.content\.Context)""").containsMatchIn(vm))
     }
 
-    @Test fun `appwrite audio sources are untouched by the auth work`() {
-        val vm = read("src/main/java/com/example/mindhaven/viewmodel/MeditationViewModel.kt")
-        assertTrue(vm.contains("syd.cloud.appwrite.io"))
-    }
 }
